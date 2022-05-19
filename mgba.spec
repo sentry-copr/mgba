@@ -1,0 +1,261 @@
+# TODO cleanup
+%bcond_without  sdl
+%bcond_without  qt
+%bcond_without  python
+%bcond_without  editline
+%bcond_without  zlib
+%bcond_without  png
+%bcond_without  libzip
+%bcond_without  sqlite3
+%bcond_without  lzma
+
+# mgba uses the API of an older FFMPEG
+%bcond_with     ffmpeg
+# minizip requires cmake support from zstd, which Fedora does not provide
+%bcond_with     minizip
+
+Name:           mgba
+Version:        0.9.3
+Release:        1%{?dist}
+Summary:        Game Boy Advance Emulator
+
+License:        MPL-2.0
+URL:            https://mgba.io/
+Source0:        https://github.com/mgba-emu/mgba/archive/%{version}.tar.gz
+
+BuildRequires:  gcc gcc-c++
+# libzip-devel requires a binary provided by libzip-tools
+BuildRequires:  libzip-devel libzip-tools
+BuildRequires:  cmake
+
+%if %{with sdl}
+BuildRequires:  SDL2-devel
+%endif
+
+%if %{with qt}
+BuildRequires:  qt5-qtbase-devel
+%endif
+
+%if %{with python}
+BuildRequires:  python3-devel
+%endif
+
+%if %{with editline}
+BuildRequires:  editline-devel
+%endif
+
+%if %{with zlib}
+BuildRequires:  zlib-devel
+%endif
+
+%if %{with minizip}
+BuildRequires:  minizip-devel
+%endif
+
+%if %{with png}
+BuildRequires:  libpng-devel
+%endif
+
+%if %{with libzip}
+BuildRequires:  libzip-devel
+%endif
+
+%if %{with sqlite3}
+BuildRequires:  sqlite-devel >= 3
+%endif
+
+%if %{with lzma}
+BuildRequires:  xz-devel
+%endif
+
+BuildRequires:  desktop-file-utils
+
+Requires:       mgba-data
+
+%description
+mGBA is an emulator for running Game Boy Advance games.
+It aims to be faster and more accurate than many existing
+Game Boy Advance emulators, as well as adding features
+that other emulators lack. It also supports Game Boy and
+Game Boy Color games.
+
+%prep
+%autosetup
+
+%if %{with qt}
+%package qt
+Summary:        %{name} qt package
+
+%description qt
+%{name} qt package
+%endif
+
+%package data
+Summary:        Icons for %{name}
+BuildArch:      noarch
+Requires:       mgba-data
+
+%description data
+Icons for %{name}
+
+%package doc
+Summary:        %{name} doc package
+BuildArch:      noarch
+
+%description doc
+%{name} doc package
+
+%package -n libmgba
+Summary:        libmgba
+
+%description -n libmgba
+libmgba
+
+%package -n libmgba-static
+Summary:        libmgba-static
+
+%description -n libmgba-static
+libmgba-static
+
+%package -n libmgba-devel
+Summary:        libmgba-devel
+Requires:       libmgba
+
+%description -n libmgba-devel
+libmgba-devel
+
+%if %{with python}
+%package -n python3-mgba
+Summary:        python3-mgba
+Provides:       python-mgba
+Requires:       libmgba
+
+%description -n python3-mgba
+python3-mgba
+%endif
+
+%build
+%cmake \
+    -DCMAKE_SKIP_RPATH:BOOL=ON \
+    -DUSE_DEBUGGERS:BOOL=ON \
+    -DUSE_GDB_STUB:BOOL=ON \
+%if %{with editline}
+    -DUSE_EDITLINE:BOOL=ON \
+%else
+    -DUSE_EDITLINE:BOOL=OFF \
+%endif
+%if %{with ffmpeg}
+    -DUSE_FFMPEG:BOOL=ON \
+%else
+    -DUSE_FFMPEG:BOOL=OFF \
+%endif
+%if %{with zlib}
+    -DUSE_ZLIB:BOOL=ON \
+%else
+    -DUSE_ZLIB:BOOL=OFF \
+%endif
+%if %{with minizip}
+    -DUSE_MINIZIP:BOOL=ON \
+%else
+    -DUSE_MINIZIP:BOOL=OFF \
+%endif
+%if %{with png}
+    -DUSE_PNG:BOOL=ON \
+%else
+    -DUSE_PNG:BOOL=OFF \
+%endif
+%if %{with sqlite3}
+    -DUSE_SQLITE3:BOOL=ON \
+%else
+    -DUSE_SQLITE3:BOOL=OFF \
+%endif
+    -DUSE_DISCORD_RPC:BOOL=OFF \
+    -DENABLE_SCRIPTING:BOOL=ON \
+%if %{with qt}
+    -DBUILD_QT:BOOL=ON \
+%else
+    -DBUILD_QT:BOOL=OFF \
+%endif
+%if %{with sdl}
+    -DBUILD_SDL:BOOL=ON \
+%else
+    -DBUILD_SDL:BOOL=OFF \
+%endif
+    -DBUILD_LIBRETRO:BOOL=OFF \
+%if %{with python}
+    -DBUILD_PYTHON:BOOL=ON \
+%else
+    -DBUILD_PYTHON:BOOL=OFF \
+%endif
+    -DBUILD_UPDATER:BOOL=OFF \
+    -DBUILD_STATIC:BOOL=ON \
+    -DBUILD_SHARED:BOOL=ON \
+    -DSKIP_LIBRARY:BOOL=OFF \
+    -DUSE_EPOXY:BOOL=OFF \
+    -DDISTBUILD:BOOL=ON
+
+%cmake_build
+
+
+%install
+%cmake_install
+
+%if %{with sdl}
+cp res/mgba-qt.desktop res/mgba-sdl.desktop
+
+desktop-file-install \
+    --set-key=Name --set-value='mGBA (SDL)' \
+    res/mgba-sdl.desktop
+%endif
+
+%if %{with qt}
+rm %{buildroot}/%{_datadir}/applications/mgba-qt.desktop
+
+desktop-file-install \
+    --set-key=Name --set-value='mGBA (QT)' \
+    res/mgba-qt.desktop
+%endif
+
+%if %{with sdl}
+%files
+%{_bindir}/mgba
+%{_datadir}/applications/mgba-sdl.desktop
+%{_mandir}/man6/mgba.6.*
+%endif
+
+%if %{with qt}
+%files qt
+%{_bindir}/mgba-qt
+%{_datadir}/applications/mgba-qt.desktop
+%{_mandir}/man6/mgba-qt.6.*
+%{_datadir}/mgba/
+%endif
+
+%files data
+%{_datadir}/icons/hicolor/16x16/apps/mgba.png
+%{_datadir}/icons/hicolor/24x24/apps/mgba.png
+%{_datadir}/icons/hicolor/32x32/apps/mgba.png
+%{_datadir}/icons/hicolor/48x48/apps/mgba.png
+%{_datadir}/icons/hicolor/64x64/apps/mgba.png
+%{_datadir}/icons/hicolor/96x96/apps/mgba.png
+%{_datadir}/icons/hicolor/128x128/apps/mgba.png
+%{_datadir}/icons/hicolor/256x256/apps/mgba.png
+%{_datadir}/icons/hicolor/512x512/apps/mgba.png
+
+%files doc
+%{_datadir}/doc/mGBA/
+
+%files -n libmgba
+%{_libdir}/libmgba.so.0.9.3
+
+%files -n libmgba-static
+%{_libdir}/libmgba-static.a
+
+%files -n libmgba-devel
+%{_libdir}/libmgba.so
+%{_libdir}/libmgba.so.0.9
+%{_includedir}/mgba
+%{_includedir}/mgba-util
+
+%changelog
+
