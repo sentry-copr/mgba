@@ -1,18 +1,28 @@
-# TODO cleanup
+# sdl frontend
 %bcond_without  sdl
+# qt frontend
 %bcond_without  qt
-%bcond_without  python
+# terminal debugging
 %bcond_without  editline
+# zlib support
 %bcond_without  zlib
+# PNG support
 %bcond_without  png
+# LIBZIP support
 %bcond_without  libzip
+# SQlite3 support
 %bcond_without  sqlite3
+# elf support
+%bcond_without  elf
+# 7-Zip support
 %bcond_without  lzma
 
-# mgba uses the API of an older FFMPEG
+# ffmpeg 5 support is now in a tagged release yet
 %bcond_with     ffmpeg
 # minizip requires cmake support from zstd, which Fedora does not provide
 %bcond_with     minizip
+# python bindings have trouble compiling
+%bcond_with     python
 
 Name:           mgba
 Version:        0.9.3
@@ -26,7 +36,8 @@ Source0:        https://github.com/mgba-emu/mgba/archive/%{version}.tar.gz
 BuildRequires:  gcc gcc-c++
 # libzip-devel requires a binary provided by libzip-tools
 BuildRequires:  libzip-devel libzip-tools
-BuildRequires:  cmake
+BuildRequires:  make cmake
+BuildRequires:  libglvnd-devel
 
 %if %{with sdl}
 BuildRequires:  SDL2-devel
@@ -34,14 +45,17 @@ BuildRequires:  SDL2-devel
 
 %if %{with qt}
 BuildRequires:  qt5-qtbase-devel
+BuildRequires:  qt5-qtmultimedia-devel
+BuildRequires:  qt5-linguist
 %endif
 
 %if %{with python}
 BuildRequires:  python3-devel
+BuildRequires:  python3dist(setuptools)
 %endif
 
 %if %{with editline}
-BuildRequires:  editline-devel
+BuildRequires:  libedit-devel
 %endif
 
 %if %{with zlib}
@@ -62,6 +76,10 @@ BuildRequires:  libzip-devel
 
 %if %{with sqlite3}
 BuildRequires:  sqlite-devel >= 3
+%endif
+
+%if %{with elf}
+BuildRequires:  elfutils-libelf-devel
 %endif
 
 %if %{with lzma}
@@ -127,14 +145,16 @@ libmgba-devel
 %if %{with python}
 %package -n python3-mgba
 Summary:        python3-mgba
-Provides:       python-mgba
 Requires:       libmgba
+
+%{?python_provide:%python_provide python3-mgba}
 
 %description -n python3-mgba
 python3-mgba
 %endif
 
 %build
+
 %cmake \
     -DCMAKE_SKIP_RPATH:BOOL=ON \
     -DUSE_DEBUGGERS:BOOL=ON \
@@ -169,6 +189,11 @@ python3-mgba
 %else
     -DUSE_SQLITE3:BOOL=OFF \
 %endif
+%if %{with elf}
+    -DUSE_ELF:BOOL=ON \
+%else
+    -DUSE_ELF:BOOL=OFF \
+%endif
     -DUSE_DISCORD_RPC:BOOL=OFF \
     -DENABLE_SCRIPTING:BOOL=ON \
 %if %{with qt}
@@ -187,7 +212,9 @@ python3-mgba
 %else
     -DBUILD_PYTHON:BOOL=OFF \
 %endif
-    -DBUILD_UPDATER:BOOL=OFF \
+    -DBUILD_GL:BOOL=ON \
+    -DBUILD_GLES2:BOOL=ON \
+    -DBUILD_GLES3:BOOL=ON \
     -DBUILD_STATIC:BOOL=ON \
     -DBUILD_SHARED:BOOL=ON \
     -DSKIP_LIBRARY:BOOL=OFF \
@@ -196,9 +223,24 @@ python3-mgba
 
 %cmake_build
 
+%if %{with python}
+# mgba expects in-tree building so we need to prepare the environment
+cp %{__cmake_builddir}/include/mgba/flags.h include/mgba
+
+pushd src/platform/python/
+%py3_build
+popd
+%endif
+
 
 %install
 %cmake_install
+
+%if %{with python}
+pushd src/platform/python/
+%py3_install
+popd
+%endif
 
 %if %{with sdl}
 cp res/mgba-qt.desktop res/mgba-sdl.desktop
@@ -257,5 +299,16 @@ desktop-file-install \
 %{_includedir}/mgba
 %{_includedir}/mgba-util
 
+%if %{with python}
+%files -n python3-mgba
+%license LICENSE
+%doc README.md
+%{python3_sitelib}/mgba
+%{python3_sitelib}/mgba-%{version}-py*.*.egg-info
+%endif
+
 %changelog
+* Thu May 19 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 0.9.3-1
+- Initial spec
+
 
