@@ -103,6 +103,7 @@ Game Boy Color games.
 %if %{with qt}
 %package qt
 Summary:        %{name} qt package
+Requires:       mgba-data
 
 %description qt
 %{name} qt package
@@ -111,7 +112,6 @@ Summary:        %{name} qt package
 %package data
 Summary:        Icons for %{name}
 BuildArch:      noarch
-Requires:       mgba-data
 
 %description data
 Icons for %{name}
@@ -261,6 +261,7 @@ desktop-file-install \
 
 %if %{with sdl}
 %files
+%license LICENSE 
 %{_bindir}/mgba
 %{_datadir}/applications/mgba-sdl.desktop
 %{_mandir}/man6/mgba.6.*
@@ -268,6 +269,7 @@ desktop-file-install \
 
 %if %{with qt}
 %files qt
+%license LICENSE
 %{_bindir}/mgba-qt
 %{_datadir}/applications/mgba-qt.desktop
 %{_mandir}/man6/mgba-qt.6.*
