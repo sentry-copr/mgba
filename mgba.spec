@@ -1,6 +1,6 @@
-# sdl frontend
+# SDL2 frontend
 %bcond_without  sdl
-# qt frontend
+# Qt5 frontend
 %bcond_without  qt
 # terminal debugging
 %bcond_without  editline
@@ -12,14 +12,14 @@
 %bcond_without  libzip
 # SQlite3 support
 %bcond_without  sqlite3
-# elf support
+# elf loading support
 %bcond_without  elf
-# 7-Zip support
-%bcond_without  lzma
 
 # ffmpeg 5 support is now in a tagged release yet
+# https://github.com/mgba-emu/mgba/pull/2434
 %bcond_with     ffmpeg
 # minizip requires cmake support from zstd, which Fedora does not provide
+# https://bugzilla.redhat.com/show_bug.cgi?id=2088517
 %bcond_with     minizip
 # python bindings have trouble compiling
 %bcond_with     python
@@ -29,9 +29,10 @@ Version:        0.9.3
 Release:        1%{?dist}
 Summary:        Game Boy Advance Emulator
 
-License:        MPL-2.0
+License:        MPL-2.0 and GPLv2 and MIT and BSD-3
 URL:            https://mgba.io/
-Source0:        https://github.com/mgba-emu/mgba/archive/%{version}.tar.gz
+# generate using ./gen_clean_tarball.sh
+Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  gcc gcc-c++
 # libzip-devel requires a binary provided by libzip-tools
@@ -82,13 +83,12 @@ BuildRequires:  sqlite-devel >= 3
 BuildRequires:  elfutils-libelf-devel
 %endif
 
-%if %{with lzma}
-BuildRequires:  xz-devel
-%endif
-
 BuildRequires:  desktop-file-utils
 
 Requires:       mgba-data
+
+Provides:       bundled(inih) = r55
+Provides:       bundled(blip_buf) = 1.1.0
 
 %description
 mGBA is an emulator for running Game Boy Advance games.
@@ -194,6 +194,7 @@ python3-mgba
 %else
     -DUSE_ELF:BOOL=OFF \
 %endif
+    -DUSE_LZMA:BOOL=OFF \
     -DUSE_DISCORD_RPC:BOOL=OFF \
     -DENABLE_SCRIPTING:BOOL=ON \
 %if %{with qt}
