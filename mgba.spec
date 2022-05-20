@@ -32,7 +32,7 @@ Summary:        Game Boy Advance Emulator
 License:        MPL-2.0 and GPLv2 and MIT and BSD-3
 URL:            https://mgba.io/
 # generate using ./gen_clean_tarball.sh
-Source0:        %{name}-%{version}.tar.gz
+Source0:        %{name}-%{version}-free.tar.gz
 
 BuildRequires:  gcc gcc-c++
 # libzip-devel requires a binary provided by libzip-tools

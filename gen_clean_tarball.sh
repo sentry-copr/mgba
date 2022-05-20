@@ -4,6 +4,9 @@ name="mgba"
 version="0.9.3"
 url="https://github.com/mgba-emu/mgba/archive/${version}.tar.gz"
 
+nonfree_tarball="${name}-${version}.tar.gz"
+free_tarball="${name}-${version}-free.tar.gz"
+
 OWD=$(pwd)
 TEMP_DIR=$(mktemp -d)
 
@@ -15,10 +18,10 @@ trap cleanup EXIT
 
 cd $TEMP_DIR
 
-wget "$url" -O "unclean.tar.gz"
+wget "$url" -O "${nonfree_tarball}"
 
-echo "unpacking"
-tar xf "unclean.tar.gz"
+echo "unpacking ${nonfree_tarball}"
+tar xf "${nonfree_tarball}"
 
 echo "cleaning up"
 # discord-rpc contains RapidJSON which is partially licensed under the JSON license
@@ -30,7 +33,7 @@ rm -rf "${name}-${version}/src/third-party/libpng" \
        "${name}-${version}/src/third-party/sqlite3" \
        "${name}-${version}/src/third-party/zlib"
 
-echo "repacking"
-tar cf "${name}-${version}.tar.gz" "${name}-${version}"
+echo "repacking as ${free_tarball}"
+tar cf "${free_tarball}" "${name}-${version}"
 
-mv "${name}-${version}.tar.gz" "$OWD"
+mv "${free_tarball}" "$OWD"
