@@ -1,11 +1,11 @@
 #!/bin/bash
 
 name="mgba"
-version="0.9.3"
+version="0.10.0"
 url="https://github.com/mgba-emu/mgba/archive/${version}.tar.gz"
 
 nonfree_tarball="${name}-${version}.tar.gz"
-free_tarball="${name}-${version}-free.tar.gz"
+free_tarball="${name}-${version}-clean.tar.gz"
 
 OWD=$(pwd)
 TEMP_DIR=$(mktemp -d)

@@ -14,10 +14,9 @@
 %bcond_without  sqlite3
 # elf loading support
 %bcond_without  elf
+# ffmpeg support
+%bcond_without  ffmpeg
 
-# ffmpeg 5 support is now in a tagged release yet
-# https://github.com/mgba-emu/mgba/pull/2434
-%bcond_with     ffmpeg
 # minizip requires cmake support from zstd, which Fedora does not provide
 # https://bugzilla.redhat.com/show_bug.cgi?id=2088517
 %bcond_with     minizip
@@ -25,14 +24,14 @@
 %bcond_with     python
 
 Name:           mgba
-Version:        0.9.3
+Version:        0.10.0
 Release:        1%{?dist}
 Summary:        Game Boy Advance Emulator
 
-License:        MPL-2.0 and GPLv2 and MIT and BSD-3
+License:        MPL-2.0 AND LGPL-2.1-or-later AND GPL-3.0-or-later AND MIT AND BSD-3-Clause
 URL:            https://mgba.io/
 # generate using ./gen_clean_tarball.sh
-Source0:        %{name}-%{version}-free.tar.gz
+Source0:        %{name}-%{version}-clean.tar.gz
 
 BuildRequires:  gcc gcc-c++
 # libzip-devel requires a binary provided by libzip-tools
@@ -81,6 +80,10 @@ BuildRequires:  sqlite-devel >= 3
 
 %if %{with elf}
 BuildRequires:  elfutils-libelf-devel
+%endif
+
+%if %{with ffmpeg}
+BuildRequires: ffmpeg-devel
 %endif
 
 BuildRequires:  desktop-file-utils
@@ -244,26 +247,27 @@ popd
 %endif
 
 %if %{with sdl}
-cp res/mgba-qt.desktop res/mgba-sdl.desktop
+cp res/mgba-qt.desktop res/io.mgba.mGBA.sdl.desktop
 
 desktop-file-install \
     --set-key=Name --set-value='mGBA (SDL)' \
-    res/mgba-sdl.desktop
+    res/io.mgba.mGBA.sdl.desktop
 %endif
 
 %if %{with qt}
-rm %{buildroot}/%{_datadir}/applications/mgba-qt.desktop
+rm %{buildroot}/%{_datadir}/applications/io.mgba.mGBA.desktop
+cp res/mgba-qt.desktop res/io.mgba.mGBA.qt.desktop
 
 desktop-file-install \
     --set-key=Name --set-value='mGBA (QT)' \
-    res/mgba-qt.desktop
+    res/io.mgba.mGBA.qt.desktop
 %endif
 
 %if %{with sdl}
 %files
 %license LICENSE 
 %{_bindir}/mgba
-%{_datadir}/applications/mgba-sdl.desktop
+%{_datadir}/applications/io.mgba.mGBA.sdl.desktop
 %{_mandir}/man6/mgba.6.*
 %endif
 
@@ -271,34 +275,34 @@ desktop-file-install \
 %files qt
 %license LICENSE
 %{_bindir}/mgba-qt
-%{_datadir}/applications/mgba-qt.desktop
+%{_datadir}/applications/io.mgba.mGBA.qt.desktop
 %{_mandir}/man6/mgba-qt.6.*
 %{_datadir}/mgba/
 %endif
 
 %files data
-%{_datadir}/icons/hicolor/16x16/apps/mgba.png
-%{_datadir}/icons/hicolor/24x24/apps/mgba.png
-%{_datadir}/icons/hicolor/32x32/apps/mgba.png
-%{_datadir}/icons/hicolor/48x48/apps/mgba.png
-%{_datadir}/icons/hicolor/64x64/apps/mgba.png
-%{_datadir}/icons/hicolor/96x96/apps/mgba.png
-%{_datadir}/icons/hicolor/128x128/apps/mgba.png
-%{_datadir}/icons/hicolor/256x256/apps/mgba.png
-%{_datadir}/icons/hicolor/512x512/apps/mgba.png
+%{_datadir}/icons/hicolor/16x16/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/24x24/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/32x32/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/48x48/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/64x64/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/96x96/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/128x128/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/256x256/apps/io.mgba.mGBA.png
+%{_datadir}/icons/hicolor/512x512/apps/io.mgba.mGBA.png
 
 %files doc
 %{_datadir}/doc/mGBA/
 
 %files -n libmgba
-%{_libdir}/libmgba.so.0.9.3
+%{_libdir}/libmgba.so.0.10.0
 
 %files -n libmgba-static
 %{_libdir}/libmgba-static.a
 
 %files -n libmgba-devel
 %{_libdir}/libmgba.so
-%{_libdir}/libmgba.so.0.9
+%{_libdir}/libmgba.so.0.10
 %{_includedir}/mgba
 %{_includedir}/mgba-util
 
@@ -311,6 +315,9 @@ desktop-file-install \
 %endif
 
 %changelog
+* Sun Oct 16 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 0.10.0-1
+- Update to 0.10.0
+
 * Thu May 19 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 0.9.3-1
 - Initial spec
 
