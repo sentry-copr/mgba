@@ -25,7 +25,7 @@
 
 Name:           mgba
 Version:        0.10.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Game Boy Advance Emulator
 
 License:        MPL-2.0 AND LGPL-2.1-or-later AND GPL-3.0-or-later AND MIT AND BSD-3-Clause
@@ -245,14 +245,6 @@ pushd src/platform/python/
 popd
 %endif
 
-%if %{with sdl}
-cp res/mgba-qt.desktop res/io.mgba.mGBA.sdl.desktop
-
-desktop-file-install \
-    --set-key=Name --set-value='mGBA (SDL)' \
-    res/io.mgba.mGBA.sdl.desktop
-%endif
-
 %if %{with qt}
 %endif
 
@@ -260,7 +252,6 @@ desktop-file-install \
 %files
 %license LICENSE 
 %{_bindir}/mgba
-%{_datadir}/applications/io.mgba.mGBA.sdl.desktop
 %{_mandir}/man6/mgba.6.*
 %endif
 
@@ -308,6 +299,9 @@ desktop-file-install \
 %endif
 
 %changelog
+* Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 0.10.1-2
+- Remove SDL desktop file
+
 * Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 0.10.1-1
 - Update to 0.10.1
 
