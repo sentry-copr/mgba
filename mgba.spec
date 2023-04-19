@@ -24,14 +24,13 @@
 %bcond_with     python
 
 Name:           mgba
-Version:        0.10.0
+Version:        0.10.1
 Release:        1%{?dist}
 Summary:        Game Boy Advance Emulator
 
 License:        MPL-2.0 AND LGPL-2.1-or-later AND GPL-3.0-or-later AND MIT AND BSD-3-Clause
 URL:            https://mgba.io/
-# generate using ./gen_clean_tarball.sh
-Source0:        %{name}-%{version}-clean.tar.gz
+Source0:        https://github.com/mgba-emu/mgba/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
 BuildRequires:  gcc gcc-c++
 # libzip-devel requires a binary provided by libzip-tools
@@ -83,7 +82,7 @@ BuildRequires:  elfutils-libelf-devel
 %endif
 
 %if %{with ffmpeg}
-BuildRequires: ffmpeg-devel
+BuildRequires: (ffmpeg-free-devel or ffmpeg-devel)
 %endif
 
 BuildRequires:  desktop-file-utils
@@ -255,12 +254,6 @@ desktop-file-install \
 %endif
 
 %if %{with qt}
-rm %{buildroot}/%{_datadir}/applications/io.mgba.mGBA.desktop
-cp res/mgba-qt.desktop res/io.mgba.mGBA.qt.desktop
-
-desktop-file-install \
-    --set-key=Name --set-value='mGBA (QT)' \
-    res/io.mgba.mGBA.qt.desktop
 %endif
 
 %if %{with sdl}
@@ -275,7 +268,7 @@ desktop-file-install \
 %files qt
 %license LICENSE
 %{_bindir}/mgba-qt
-%{_datadir}/applications/io.mgba.mGBA.qt.desktop
+%{_datadir}/applications/io.mgba.mGBA.desktop
 %{_mandir}/man6/mgba-qt.6.*
 %{_datadir}/mgba/
 %endif
@@ -295,7 +288,7 @@ desktop-file-install \
 %{_datadir}/doc/mGBA/
 
 %files -n libmgba
-%{_libdir}/libmgba.so.0.10.0
+%{_libdir}/libmgba.so.0.10.1
 
 %files -n libmgba-static
 %{_libdir}/libmgba-static.a
@@ -315,6 +308,9 @@ desktop-file-install \
 %endif
 
 %changelog
+* Wed Apr 19 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 0.10.1-1
+- Update to 0.10.1
+
 * Sun Oct 16 2022 Jan Drögehoff <sentrycraft123@gmail.com> - 0.10.0-1
 - Update to 0.10.0
 
