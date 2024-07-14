@@ -24,13 +24,14 @@
 %bcond_with     python
 
 Name:           mgba
-Version:        0.10.2
+Version:        0.10.3
 Release:        1%{?dist}
 Summary:        Game Boy Advance Emulator
 
 License:        MPL-2.0 AND LGPL-2.1-or-later AND GPL-3.0-or-later AND MIT AND BSD-3-Clause
 URL:            https://mgba.io/
-Source0:        https://github.com/mgba-emu/mgba/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source:         https://github.com/mgba-emu/mgba/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Patch:          0001-Prevent-Updater-from-being-build.patch
 
 BuildRequires:  gcc gcc-c++
 # libzip-devel requires a binary provided by libzip-tools
@@ -222,7 +223,8 @@ python3-mgba
     -DBUILD_SHARED:BOOL=ON \
     -DSKIP_LIBRARY:BOOL=OFF \
     -DUSE_EPOXY:BOOL=OFF \
-    -DDISTBUILD:BOOL=ON
+    -DDISTBUILD:BOOL=ON \
+    -DBUILD_UPDATER:BOOL=OFF
 
 %cmake_build
 
@@ -299,6 +301,9 @@ popd
 %endif
 
 %changelog
+* Sun Jul 14 2024 Jan200101 <sentrycraft123@gmail.com> - 0.10.3-1
+- Update to 0.10.3
+
 * Sun May 07 2023 Jan Drögehoff <sentrycraft123@gmail.com> - 0.10.2-1
 - Update to 0.10.2
 
