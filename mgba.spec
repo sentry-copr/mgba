@@ -24,7 +24,7 @@
 %bcond_with     python
 
 Name:           mgba
-Version:        0.10.3
+Version:        0.10.5
 Release:        1%{?dist}
 Summary:        Game Boy Advance Emulator
 
@@ -301,6 +301,9 @@ popd
 %endif
 
 %changelog
+* Wed Oct 29 2025 Jan200101 <sentrycraft123@gmail.com> - 0.10.5-1
+- Update to 0.10.5
+
 * Sun Jul 14 2024 Jan200101 <sentrycraft123@gmail.com> - 0.10.3-1
 - Update to 0.10.3
 
