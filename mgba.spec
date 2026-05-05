@@ -159,6 +159,7 @@ python3-mgba
 %build
 
 %cmake \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DCMAKE_SKIP_RPATH:BOOL=ON \
     -DUSE_DEBUGGERS:BOOL=ON \
     -DUSE_GDB_STUB:BOOL=ON \
